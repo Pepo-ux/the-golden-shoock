@@ -1,0 +1,362 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>THE GOLDEN SOCK</title><link rel="icon" href="icon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#14101f;color:#fff;font-family:Impact,'Arial Black',sans-serif;min-height:100vh}
+#main{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:24px;min-height:100vh;padding:16px}
+#main.nochar #ch{display:none}canvas{width:300px;max-width:80vw}canvas.pc{width:92px;max-width:none}
+#ui{width:min(560px,94vw)}h1{font-size:54px;margin:0;color:#ff4fa3;text-shadow:4px 4px #4cf;letter-spacing:2px}
+.sub{margin:4px 0 18px;color:#aab;font-family:Arial}
+button{display:block;width:100%;margin:8px 0;padding:14px;font:inherit;font-size:22px;background:#241b3a;color:#fff;border:3px solid #fff;border-radius:6px;cursor:pointer;text-transform:uppercase;transition:.12s}
+button:hover,button:focus{background:#ff4fa3;transform:translateX(8px) rotate(-1deg);outline:0}
+button:disabled{opacity:.4}input{width:100%;padding:12px;font:inherit;font-size:20px;margin:6px 0;border-radius:6px;border:3px solid #4cf;background:#0c0916;color:#fff;text-transform:uppercase}
+.coins{margin-top:14px;color:#fd3;font-size:22px}.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.grid button{margin:0;padding:12px 0;transform:none}
+.pl{display:flex;flex-wrap:wrap;gap:8px}.card{flex:1;min-width:100px;padding:10px;border:3px solid #556;border-radius:6px;text-align:center}
+.card.on{border-color:#fd3;background:#3a2f10}.card.dead{opacity:.35}.hud{color:#aab;font-family:Arial;margin:8px 0}
+.ev{font-size:30px;margin:14px 0;min-height:40px}.ev.bang{color:#f44;animation:sh .4s}.big{font-size:70px;color:#fd3;text-align:center}
+@keyframes sh{0%,100%{transform:translate(0)}20%{transform:translate(-14px,6px) rotate(-3deg)}60%{transform:translate(14px,-6px) rotate(3deg)}}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #445;padding:6px 0}.row button{width:auto;font-size:16px;padding:8px 14px;margin:0}
+.code{font-size:64px;letter-spacing:8px;color:#4cf;text-align:center}
+#sc .reel{min-width:104px}#mt{position:fixed;top:10px;right:10px;width:auto;margin:0;padding:6px 12px;font-size:20px;z-index:10;transform:none!important}
+#fl{position:fixed;inset:0;pointer-events:none;background:#fff;opacity:0;z-index:8}#fl.go{animation:fl .3s}@keyframes fl{0%{opacity:.85}100%{opacity:0}}
+#main.shake{animation:sh .4s}.pop{position:fixed;font-size:40px;pointer-events:none;z-index:9;animation:up 1s forwards;text-shadow:3px 3px #000}@keyframes up{to{transform:translateY(-70px) scale(1.4);opacity:0}}
+.pl{justify-content:center}.card.on canvas{animation:bob .6s infinite alternate}@keyframes bob{to{transform:translateY(-8px)}}.stage{background:radial-gradient(#3a2a5a,#14101f);border-radius:8px;padding:8px}
+.reels{display:flex;gap:10px;justify-content:center;margin:12px 0}.reel{font-size:56px;min-width:120px;height:100px;line-height:100px;text-align:center;background:#0c0916;border:4px solid #fd3;border-radius:10px;box-shadow:0 0 18px #fd38 inset}
+.reel.spin{animation:rs .15s infinite}@keyframes rs{50%{transform:translateY(-8px) scale(1.08);filter:blur(1px)}}
+.odds{position:fixed;top:10px;left:10px;background:#000c;border:2px solid #4cf;border-radius:8px;padding:8px 12px;font:14px/1.5 Arial;z-index:5;text-align:left}
+.dl{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:min(660px,94vw);background:#000e;border:4px solid #fff;border-radius:10px;padding:10px;display:flex;gap:12px;align-items:center;z-index:20;font-family:Arial}.dl canvas{width:80px}.dl p{font-size:20px;margin:8px 0}.dl button{display:inline-block;width:auto;padding:6px 18px;margin:0;font-size:18px}
+#bgc{position:fixed;inset:0;width:100vw!important;height:100vh!important;max-width:none!important;z-index:0}#main{position:relative;z-index:1}
+.bd{display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:50%;background:radial-gradient(#fd3,#b8860b);border:3px solid #fff;font-size:30px;flex:none}
+.toast{position:fixed;top:-130px;left:50%;transform:translateX(-50%);z-index:30;display:flex;gap:12px;align-items:center;background:#000e;border:3px solid #fd3;border-radius:12px;padding:10px 18px;font-family:Arial;box-shadow:0 0 24px #fd38;animation:tin 3.8s forwards}
+@keyframes tin{0%{top:-130px}10%,90%{top:16px}100%{top:-130px}}
+.cf{position:fixed;inset:0;background:#000b;z-index:50;display:flex;align-items:center;justify-content:center}.cf .bx{background:#241b3a;border:4px solid #fd3;border-radius:12px;padding:24px;text-align:center;width:min(420px,90vw)}
+#lo,#lg{position:fixed;inset:0;pointer-events:none;opacity:0}#lo{z-index:7;background:radial-gradient(circle,rgba(255,0,0,.14) 30%,rgba(255,0,0,.6) 100%)}
+body.low #lo{animation:rp 2.6s ease-in-out infinite}@keyframes rp{50%{opacity:1}}
+#lg{z-index:7;background:radial-gradient(circle,rgba(0,255,90,.14) 30%,rgba(0,255,90,.55) 100%)}#lg.go{animation:gp 2.6s forwards}@keyframes gp{0%{opacity:0}20%,60%{opacity:1}100%{opacity:0}}
+</style></head><body>
+<button id="mt" onclick="muteT()">🎵</button><div id="fl"></div><div id="lo"></div><div id="lg"></div><div id="main"><canvas id="ch" width="300" height="400"></canvas><div id="ui"></div></div>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+// ===== Config: para servidor PeerJS propio (LAN): {host:'192.168.1.5',port:9000,path:'/'} =====
+const PEER_OPTS={};
+const $=s=>document.querySelector(s),R=n=>Math.floor(Math.random()*n),pick=a=>a[R(a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=R(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// ===== Localización: añade un idioma = añadir un objeto aquí + una entrada en LANGS =====
+const LANGS={es:'Español',en:'English'};
+const L={es:{play:'Jugar',shop:'Tienda',inv:'Inventario',lang:'Cambiar idioma',quit:'Salir',tag:'Ruleta rusa táctica con calcetines',story:'Modo Historia',storyd:'Tú vs bots · 60 niveles · 12 jefes',online:'Modo Online',onlined:'Salas de 2-5 jugadores con código',back:'‹ Volver',level:'Nivel',create:'Crear sala',join:'Unirse',code:'Código',start:'Empezar',wait:'Esperando jugadores (mín. 2)…',you:'tú',vote:'¡Vota un modificador de caos!',voted:'Voto enviado…',round:'Ronda',live:'reales',blank:'fogueo',self:'a sí mismo',shootme:'Dispararme',shootat:'Disparar a',bang:'¡BANG!',click:'click (era un calcetín)',turn:'¡Tu turno!',peek:'Próximo cartucho',win:'¡Ganas!',lose:'Has perdido',next:'Siguiente nivel',retry:'Reintentar',time:'Tiempo',rank:'Rango',reward:'Recompensa',buy:'Comprar',equip:'Equipar',unequip:'Quitar',empty:'Nada que mostrar',nopeer:'PeerJS no cargó (¿sin internet?)',full:'Sala llena o ya empezada',nf:'Sala no encontrada',bye:'¡Gracias por jugar! Ya puedes cerrar la pestaña.',hostleft:'El anfitrión se fue',winner:'Ganador',finale:'¡Has completado la historia!',name:'Tu nombre',spec:'Estás eliminado, mira el caos',m_dmg2:'Doble daño',d_dmg2:'Los cartuchos reales hacen 2',m_heal:'Fogueo curativo',d_heal:'Fogueo contra ti = +1 vida',m_rev:'Sentido inverso',d_rev:'Los turnos van al revés',m_peek:'Rayos X',d_peek:'Ves el próximo cartucho',s_hat:'Sombreros',s_gl:'Gafas',s_ac:'Accesorios',s_outfit:'Ropa',s_body:'Cuerpo completo',exit_q:'¿Seguro que deseas salir?',yes:'Sí',no:'No',ach:'Logros',ach_new:'¡Logro desbloqueado!',best:'Mejor rango',rasca:'¡Rasca el boleto con el ratón!',ticket:'Comprar boleto',g_dice:'Dados',g_scratch:'Rasca y gana',g_plinko:'Plinko',pk1:'Borde',pk2:'Lateral',pk3:'Interior',pk4:'Centro',casino:'Casino',casinod:'Apuesta de 10 en 10 · monedas y cosméticos exclusivos',bet:'Apuesta',spin:'¡Girar!',odds:'Probabilidades',cwin:'¡Ganas!',close:'Perdiste la apuesta',excl:'¡Cosmético exclusivo!',nocoins:'No tienes monedas suficientes',g_coin:'Cara o cruz',g_slots:'Tragaperras',g_wheel:'Ruleta de la suerte',live1:'real',blank1:'fogueo'},
+en:{play:'Play',shop:'Shop',inv:'Inventory',lang:'Change language',quit:'Quit',tag:'Tactical sock-loaded roulette',story:'Story Mode',storyd:'You vs bots · 60 levels · 12 bosses',online:'Online Mode',onlined:'2-5 player rooms by code',back:'‹ Back',level:'Level',create:'Create room',join:'Join',code:'Code',start:'Start',wait:'Waiting for players (min. 2)…',you:'you',vote:'Vote a chaos modifier!',voted:'Vote sent…',round:'Round',live:'live',blank:'blank',self:'themselves',shootme:'Shoot myself',shootat:'Shoot',bang:'BANG!',click:'click (it was a sock)',turn:'Your turn!',peek:'Next shell',win:'You win!',lose:'You lost',next:'Next level',retry:'Retry',time:'Time',rank:'Rank',reward:'Reward',buy:'Buy',equip:'Equip',unequip:'Remove',empty:'Nothing here',nopeer:'PeerJS failed to load (offline?)',full:'Room full or already started',nf:'Room not found',bye:'Thanks for playing! You can close the tab.',hostleft:'The host left',winner:'Winner',finale:'You beat the story!',name:'Your name',spec:'You are out, enjoy the chaos',m_dmg2:'Double damage',d_dmg2:'Live shells deal 2',m_heal:'Healing blanks',d_heal:'Blank on yourself = +1 life',m_rev:'Reverse order',d_rev:'Turns go backwards',m_peek:'X-Ray',d_peek:'You see the next shell',s_hat:'Hats',s_gl:'Glasses',s_ac:'Accessories',s_outfit:'Outfits',s_body:'Full body',exit_q:'Are you sure you want to quit?',yes:'Yes',no:'No',ach:'Achievements',ach_new:'Achievement unlocked!',best:'Best rank',rasca:'Scratch the ticket with your mouse!',ticket:'Buy ticket',g_dice:'Dice',g_scratch:'Scratch card',g_plinko:'Plinko',pk1:'Edge',pk2:'Side',pk3:'Inner',pk4:'Center',casino:'Casino',casinod:'Bet in steps of 10 · coins and exclusive cosmetics',bet:'Bet',spin:'Spin!',odds:'Odds',cwin:'You win!',close:'You lost the bet',excl:'Exclusive cosmetic!',nocoins:'Not enough coins',g_coin:'Coin flip',g_slots:'Slot machine',g_wheel:'Wheel of fortune',live1:'live',blank1:'blank'}};
+// ===== Guardado =====
+let S,FILE=0;
+try{if(window.bbSave){FILE=1;S=JSON.parse(bbSave.load()||'null')}else if(location.protocol=='http:'&&/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){const x=new XMLHttpRequest();x.open('GET','/api/save',false);x.send();if(x.status==200){FILE=1;S=JSON.parse(x.responseText||'null')}}}catch(e){}
+if(!FILE)try{S=JSON.parse(localStorage.bb)}catch(e){}
+S=Object.assign({coins:0,own:['o_red'],eq:{outfit:'o_red'},lv:1,best:{},ach:{},lang:'es'},S||{});
+const save=()=>{const j=JSON.stringify(S);if(FILE){try{window.bbSave?bbSave.save(j):fetch('/api/save',{method:'POST',body:j})}catch(e){}}else try{localStorage.bb=j}catch(e){}};
+save();if(FILE&&!window.bbSave)setInterval(()=>fetch('/api/ping').catch(()=>{}),5000);
+const t=k=>(L[S.lang]||L.es)[k]||L.es[k]||k;
+// ===== Catálogo de cosméticos =====
+const CAT=[['hat_cone','hat',['Cono de obra','Traffic cone'],40,'#f80'],['hat_chef','hat',['Gorro de chef','Chef hat'],60,'#fff'],['hat_crown','hat',['Corona','Crown'],150,'#fc0'],['gl_sun','gl',['Gafas de sol','Shades'],50,'#111'],['gl_round','gl',['Gafas redondas','Round specs'],40,'#222'],['gl_mono','gl',['Monóculo','Monocle'],70,'#cb3'],['ac_stache','ac',['Bigote','Moustache'],30,'#521'],['ac_bow','ac',['Pajarita','Bow tie'],45,'#e22'],['ac_duck','ac',['Patito de goma','Rubber duck'],80,'#fd0'],['o_red','outfit',['Camiseta roja','Red tee'],0,'#d33'],['o_green','outfit',['Sudadera verde','Green hoodie'],35,'#2a5'],['o_tux','outfit',['Esmoquin','Tuxedo'],90,'#223'],['o_gold','outfit',['Traje dorado','Gold suit'],200,'#ca2'],['hat_halo','hat',['Aureola de casino','Casino halo'],-1,'#ff0'],['hat_top','hat',['Chistera VIP','VIP top hat'],-1,'#111'],['gl_heart','gl',['Gafas corazón','Heart shades'],-1,'#f4a'],['ac_chain','ac',['Cadena dorada','Gold chain'],-1,'#fc0'],['o_neon','outfit',['Traje neón','Neon suit'],-1,'#0ff'],['bn_ayaze','body',['Para Ayaze','For Ayaze'],250,'#fd3']].map(a=>({id:a[0],s:a[1],n:a[2],p:a[3],c:a[4]}));
+const SLOTS=['hat','gl','ac','outfit','body'],cat=id=>CAT.find(c=>c.id==id);
+const iname=c=>c.n[Object.keys(LANGS).indexOf(S.lang)]||c.n[0];
+const botEq=()=>{const o={};SLOTS.forEach(s=>{if(Math.random()<(s=='body'?.1:.75))o[s]=pick(CAT.filter(c=>c.s==s)).id});return o};const cleanEq=e=>{const o={};SLOTS.forEach(s=>{const c=e&&cat(e[s]);if(c&&c.s==s)o[s]=c.id});return o};
+// ===== Personaje (canvas) con 5 JoJo poses =====
+const P=[{al:3,ar:.6,ll:.3,lr:-.5,k:-.15,t:'ゴゴゴ',c:'#f4a',tx:0},{al:2.2,ar:2.2,ll:.5,lr:-.5,k:.1,t:'ドドド',c:'#4cf',tx:20},{al:.4,ar:3,ll:.6,lr:-.2,k:.2,t:'ババーン!',c:'#fd3',tx:-20},{al:1.6,ar:1.6,ll:.2,lr:-.2,k:-.25,t:'ズギャン',c:'#6f6',tx:10},{al:2.8,ar:2.8,ll:.7,lr:-.7,k:0,t:'メメタァ',c:'#f64',tx:0},{al:2,ar:1,ll:.4,lr:-.6,k:.18,t:'ズズズ',c:'#a6f',tx:5}];
+let cur=0,curEq=S.eq;
+function item(x,id){x.beginPath();x.lineWidth=3;switch(id){
+case'hat_cone':x.fillStyle='#f80';x.moveTo(-24,-98);x.lineTo(24,-98);x.lineTo(0,-150);x.fill();x.fillStyle='#fff';x.fillRect(-12,-120,24,8);break;
+case'hat_chef':x.fillStyle='#fff';x.fillRect(-22,-125,44,28);x.arc(0,-128,24,0,7);x.fill();break;
+case'hat_crown':x.fillStyle='#fc0';x.moveTo(-24,-98);x.lineTo(-24,-130);x.lineTo(-12,-114);x.lineTo(0,-134);x.lineTo(12,-114);x.lineTo(24,-130);x.lineTo(24,-98);x.fill();break;
+case'gl_sun':x.fillStyle='#111';x.fillRect(-24,-86,20,12);x.fillRect(4,-86,20,12);x.fillRect(-4,-83,8,3);break;
+case'gl_round':x.strokeStyle='#222';x.arc(-12,-77,10,0,7);x.moveTo(22,-77);x.arc(12,-77,10,0,7);x.stroke();break;
+case'gl_mono':x.strokeStyle='#cb3';x.arc(12,-77,11,0,7);x.stroke();break;
+case'ac_stache':x.fillStyle='#521';x.fillRect(-14,-62,28,7);break;
+case'ac_bow':x.fillStyle='#e22';x.moveTo(0,-40);x.lineTo(-16,-50);x.lineTo(-16,-30);x.moveTo(0,-40);x.lineTo(16,-50);x.lineTo(16,-30);x.fill();break;
+case'hat_halo':x.strokeStyle='#ff0';x.lineWidth=5;x.ellipse(0,-118,22,6,0,0,7);x.stroke();break;
+case'hat_top':x.fillStyle='#111';x.fillRect(-26,-100,52,6);x.fillRect(-16,-140,32,40);x.fillStyle='#c22';x.fillRect(-16,-108,32,6);break;
+case'gl_heart':x.fillStyle='#f4a';x.arc(-12,-79,9,0,7);x.fill();x.beginPath();x.arc(12,-79,9,0,7);x.fill();break;
+case'ac_chain':x.strokeStyle='#fc0';x.lineWidth=4;x.arc(0,-50,22,.2,2.94);x.stroke();break;
+case'ac_duck':x.fillStyle='#fd0';x.arc(0,10,13,0,7);x.fill();x.beginPath();x.fillStyle='#f80';x.fillRect(10,8,12,6);break;}}
+function drawChar(cv,p,eq){const x=cv.getContext('2d'),mini=cv.width<300;x.clearRect(0,0,cv.width,cv.height);x.save();if(mini){x.translate(75,145);x.scale(.8,.8)}else x.translate(150,210);
+if(!mini){x.strokeStyle=p.c;x.lineWidth=3;for(let i=0;i<24;i++){const a=i/24*6.283;x.beginPath();x.moveTo(Math.cos(a)*115,Math.sin(a)*150);x.lineTo(Math.cos(a)*160,Math.sin(a)*200);x.stroke()}
+x.font='bold 38px Impact,sans-serif';x.fillStyle=p.c;x.fillText(p.t,-140+p.tx,-150)}
+x.rotate(p.k);x.lineCap='round';const bn=eq.body,col=bn?'#fd3':eq.outfit?cat(eq.outfit).c:'#6cf';
+x.lineWidth=14;x.strokeStyle=bn?'#e0b800':'#222';[[p.ll,-12],[p.lr,12]].forEach(([a,o])=>{x.beginPath();x.moveTo(o,40);x.lineTo(o+Math.sin(a)*60,40+Math.cos(a)*60);x.stroke()});
+x.fillStyle=col;if(bn){x.beginPath();x.ellipse(0,0,40,78,0,0,7);x.fill();x.strokeStyle='#b8860b';x.lineWidth=3;for(const o of[-16,0,16]){x.beginPath();x.moveTo(o,-70);x.quadraticCurveTo(o*1.6,0,o,70);x.stroke()}x.lineWidth=14}else x.fillRect(-28,-45,56,90);x.strokeStyle=col;
+[[p.al,-28],[p.ar,28]].forEach(([a,o])=>{x.beginPath();x.moveTo(o,-35);x.lineTo(o+Math.sin(a)*58,-35+Math.cos(a)*58);x.stroke()});
+if(p.gun){x.fillStyle='#5a3a1a';x.fillRect(10,-44,80,10);x.fillStyle='#999';x.fillRect(55,-47,55,5)}if(bn){x.fillStyle='#fd3';x.beginPath();x.ellipse(0,-80,40,46,0,0,7);x.fill();x.fillStyle='#6a4';x.fillRect(-6,-134,12,14)}x.fillStyle='#fdc';x.beginPath();x.arc(0,-75,30,0,7);x.fill();x.fillStyle='#000';x.fillRect(-12,-80,6,10);x.fillRect(6,-80,6,10);x.fillRect(-8,-62,16,4);
+SLOTS.forEach(s=>eq[s]&&item(x,eq[s]));x.restore()}
+function pose(i){cur=i;drawChar($('#ch'),P[i],curEq)}
+// ===== Motor de juego (autoridad = host / modo historia) =====
+const MODS=['dmg2','heal','rev','peek'];
+let g=null,mode,snd,me=0,peer=null,conn=null,conns=[],names=[],eqs=[],started=false,host=false,code='';
+const newGame=ps=>({p:ps.map(p=>Object.assign({hp:5},p)),turn:0,shells:[],ph:'',t0:Date.now(),sh:0,dm:0,round:0,dir:1,ev:null,n:0,w:-1,votes:{},opts:[],mod:null});
+function pub(){const lv=g.shells.reduce((a,b)=>a+b,0);return{p:g.p.map(p=>({n:p.n,hp:p.hp,eq:p.eq})),turn:g.turn,mod:g.mod,ph:g.ph,opts:g.opts,voted:Object.keys(g.votes).map(Number),rem:[lv,g.shells.length-lv],ev:g.ev,peek:g.mod=='peek'&&g.shells.length?g.shells[0]:null,w:g.w,round:g.round,secs:Math.round((Date.now()-g.t0)/1000)}}
+function sync(){const s=pub();render(s,0);conns.forEach(c=>c.open&&c.send({t:'st',s,me:c.k}));
+if(g.ph=='play'&&g.p[g.turn].bot&&g.p[g.turn].hp>0)setTimeout(botTurn,1100);
+if(g.ph=='over'&&mode=='story'&&!g.done){g.done=1;setTimeout(storyEnd,1400)}}
+function startVote(){g.ph='vote';g.round++;g.mod=null;g.opts=shuffle([...MODS]).slice(0,3);g.votes={};g.p.forEach((p,i)=>{if(p.bot&&p.hp>0)g.votes[i]=R(3)});chkV()}
+function chkV(){g.p.every((p,i)=>p.hp<=0||g.votes[i]!==undefined)?resolve():sync()}
+function resolve(){const c=[0,0,0];Object.values(g.votes).forEach(v=>c[v]++);const mx=Math.max(...c);g.mod=g.opts[pick(c.map((v,i)=>v==mx?i:-1).filter(i=>i>=0))];
+const n=4+R(5),lv=Math.max(1,Math.min(n-1,Math.round(n*(.35+Math.random()*.3))));g.shells=shuffle([...Array(lv).fill(1),...Array(n-lv).fill(0)]);g.ph='play';g.dir=g.mod=='rev'?-1:1;g.ev=null;sync()}
+function nextTurn(){const n=g.p.length;do{g.turn=(g.turn+g.dir+n)%n}while(g.p[g.turn].hp<=0)}
+function act(i,m){if(!g)return;
+if(m.t=='vote'&&g.ph=='vote'&&g.votes[i]===undefined&&g.p[i].hp>0&&m.i>=0&&m.i<3){g.votes[i]=m.i;chkV()}
+else if(m.t=='shoot'&&g.ph=='play'&&g.turn==i&&g.p[m.tg]&&g.p[m.tg].hp>0)shoot(i,m.tg)}
+function shoot(i,tg){const s=g.shells.shift(),d=s?(g.mod=='dmg2'?2:1):0;
+if(i==0){g.sh++;if(s&&tg!=0)g.dm+=d}
+g.p[tg].hp=Math.max(0,g.p[tg].hp-d);g.ev={i,tg,live:s,d,n:++g.n};
+if(!s&&g.mod=='heal'&&tg==i)g.p[i].hp=Math.min(5,g.p[i].hp+1);
+if(g.bi&&!g.rev&&g.p[1].hp<=0&&g.p[0].hp>0)return revive();if(g.p.filter(p=>p.hp>0).length<=1){g.ph='over';g.w=g.p.findIndex(p=>p.hp>0);return sync()}
+if(s||tg!=i)nextTurn();
+g.shells.length?sync():startVote()}
+function botTurn(){if(!g||g.ph!='play'||!g.p[g.turn].bot)return;const i=g.turn,en=g.p.map((p,j)=>j).filter(j=>j!=i&&g.p[j].hp>0),k=g.p[i].ph2?1:(g.lvl-1)/59,rem=g.shells.length,lv=g.shells.reduce((a,b)=>a+b,0);let tg;
+if(Math.random()>k)tg=Math.random()<.5?i:pick(en);               // impulsivo
+else tg=lv==0?i:lv==rem?pick(en):(lv/rem<.5?i:pick(en));        // cuenta cartuchos / probabilidades
+act(i,{t:'shoot',tg})}
+// ===== Render de partida =====
+function render(s,me){const ui=$('#ui');if(!s.ev)lastN=0;if(s.ph=='over'&&mode=='online')ach('online');const hp=s.p[me]?s.p[me].hp:0;if(lastHp>0&&hp>lastHp)heal();lastHp=hp;document.body.classList.toggle('low',hp==1&&s.ph!='over');$('#main').classList.add('nochar');const n=i=>esc(s.p[i].n);
+let h=`<div class=hud>${t('round')} ${s.round} · ${s.secs}s${s.mod?' · <b>'+t('m_'+s.mod)+'</b> — '+t('d_'+s.mod):''}</div><div class="pl stage">`;
+s.p.forEach((p,i)=>h+=`<div class="card ${i==s.turn&&s.ph=='play'?'on':''} ${p.hp<=0?'dead':''}"><canvas class=pc id=pc${i} width=150 height=230></canvas><br><b>${n(i)}${i==me?' ('+t('you')+')':''}</b><div>${p.hp>0?'❤️'.repeat(p.hp):'💀'}</div></div>`);h+='</div>';
+if(s.ev)h+=`<div class="ev ${s.ev.live?'bang':''}">${n(s.ev.i)} → ${s.ev.i==s.ev.tg?t('self'):n(s.ev.tg)}: ${s.ev.live?t('bang')+' −'+s.ev.d:t('click')}</div>`;
+const alive=s.p[me]&&s.p[me].hp>0;
+if(s.ph=='vote'){h+=`<p>${t('vote')}</p>`;if(alive&&!s.voted.includes(me))s.opts.forEach((o,i)=>h+=`<button onclick="snd({t:'vote',i:${i}})">${t('m_'+o)}<br><small style="font-family:Arial;text-transform:none">${t('d_'+o)}</small></button>`);else h+=`<p>${t('voted')}</p>`}
+else if(s.ph=='play'){h+=`<p>🔴 ${s.rem[0]} ${t('live')} · ⚪ ${s.rem[1]} ${t('blank')}${s.peek!=null?' · 👁 '+t('peek')+': '+(s.peek?t('live1'):t('blank1')):''}</p>`;
+if(!alive)h+=`<p>${t('spec')}</p>`;else if(s.turn==me){h+=`<p><b>${t('turn')}</b></p><button onclick="snd({t:'shoot',tg:${me}})">${t('shootme')}</button>`;s.p.forEach((p,i)=>{if(i!=me&&p.hp>0)h+=`<button onclick="snd({t:'shoot',tg:${i}})">${t('shootat')} ${n(i)}</button>`})}}
+else if(s.ph=='over'&&mode=='online')h+=`<div class=big>🏆 ${s.w>=0?n(s.w):'—'}</div><button onclick="leave()">${t('back')}</button>`;
+ui.innerHTML=h;stage(s);if(s.ev&&s.ev.n!=lastN){lastN=s.ev.n;boom(s);evAch(s,me)}}
+function leave(){try{peer&&peer.destroy()}catch(e){}peer=conn=null;conns=[];g=null;started=false;menu()}
+// ===== Lore: guion por idioma. Líneas "quién|texto": 0 = héroe, 1 = pato, 2 = enemigo =====
+const ST={es:{duck:"Sr. Patito",bn:["Don Patata","Doña Lechuga","Capitán Churro","Madame Croqueta","Rey Pepino"],
+a:[["1|¡Jefe! Alguien ha robado el Calcetín Dorado de Ayaze.","0|¿Quién osaría? Vamos a recuperarlo.","1|Cuac. Empezamos por el Callejón de los Calcetines Perdidos."],["1|Las pistas llevan al Mercado Negro de Verduras Armadas.","0|¿Verduras armadas? Qué mundo.","1|Cuac. Cuidado con los pepinos."],["1|El rastro de migas lleva a la Cocina Infernal.","0|Huele a aceite... y a traición.","1|Cuac. Y a churros."],["1|Un casino secreto bajo la tostadora gigante. El Calcetín está en la bóveda.","0|La casa siempre gana. Hoy no.","1|Cuac. Yo apuesto por ti."],["1|La Torre del Calcetín. Arriba espera el culpable.","0|Hemos llegado muy lejos por un calcetín.","1|Por el calcetín de AYAZE. Cuac. Sin presión."]],
+t:[["¿Tú? ¿Contra mí? Me muero de la risa.","Este callejón es mío. Y los calcetines también.","Dispara, dispara... ya verás qué fogueo."],["Aquí solo entra quien compra verdura. Tú no compras.","Te voy a dejar más pocho que un tomate.","Mi escopeta va cargada de ensalada explosiva."],["Estás en mi cocina: aquí mando yo.","Te voy a freír en tu propia salsa.","Cuenta los cartuchos. Yo ya los conté."],["La casa siempre gana, cariño.","Apuesta todo. Pierde todo.","Aquí los fogueos se pagan caros."],["Llegaste lejos. Es lo último que harás.","El Rey sabe que subes. Te espera.","Cada piso es más difícil. Y yo soy el rellano."]],
+b:[{p:["2|Soy Don Patata, el Padrino del Callejón.","2|Nadie sale con un calcetín de mi territorio."],r:["2|¿Creías que era una papa normal? ¡Soy papa frita... y renazco!","1|¡Cuac! ¡Se ha regenerado!"],d:["2|Está bien... el Calcetín no lo tengo yo. Pregunta en el Mercado.","0|Gracias por la pista, patata."]},
+{p:["2|Doña Lechuga manda en este mercado. Hoy hay oferta de plomo.","0|Solo quiero un calcetín dorado."],r:["2|¡Una lechuga siempre vuelve a brotar!","1|Cuac. Raro incluso para mí."],d:["2|Me rindo... El Capitán Churro lo guarda en la cocina.","0|Gracias. Y ponme dos tomates."]},
+{p:["2|¡Soy el Capitán Churro, terror de las sartenes!","2|Tu calcetín se enfría... como tu suerte."],r:["2|¡Un churro nunca muere: se recalienta!","1|Cuac... huele delicioso y aterrador."],d:["2|Arg... la llave de la bóveda la tiene Madame Croqueta.","0|Qué amable. Gracias por el aceite."]},
+{p:["2|Bienvenido al casino, cielo. Soy Madame Croqueta.","2|Apuesto tu alma contra un fogueo."],r:["2|¡Toda croqueta tiene doble capa! Segunda ronda, cariño.","1|Cuac. Doble capa, doble problema."],d:["2|Ay... la bóveda es tuya. Pero el verdadero ladrón está arriba.","0|Lo sé. Voy a por él."]},
+{p:["2|¡Soy el Rey Pepino, dueño de la Torre!","2|Me llevé el Calcetín Dorado porque... ¡me quedaba bien!","0|Devuélvelo. Es para Ayaze."],r:["2|¡Un rey nunca cae del todo! ¡Pepino Supremo!","1|Cuac. Eso no estaba en el plan."],d:["2|Está bien... lo devuelvo. Solo quería estar a la moda.","0|Misión cumplida."]}],
+end:["1|¡Cuac! ¡Lo tenemos! El Calcetín Dorado...","0|Para Ayaze, el más valiente de los plátanos.","1|FIN. Cuac. 🍌"]},
+en:{duck:"Mr. Duck",bn:["Don Potato","Lady Lettuce","Captain Churro","Madame Croquette","King Cucumber"],
+a:[["1|Boss! Someone stole Ayaze's Golden Sock.","0|Who would dare? Let's get it back.","1|Quack. We start at Lost Sock Alley."],["1|The clues lead to the Armed Veggie Black Market.","0|Armed veggies? What a world.","1|Quack. Beware of cucumbers."],["1|The crumb trail leads to Hell's Kitchen.","0|Smells like oil... and betrayal.","1|Quack. And churros."],["1|A secret casino under the giant toaster. The Sock is in the vault.","0|The house always wins. Not today.","1|Quack. I'm betting on you."],["1|The Sock Tower. The culprit waits at the top.","0|We came so far for one sock.","1|For AYAZE's sock. Quack. No pressure."]],
+t:[["You? Against me? I'm dying of laughter.","This alley is mine. So are the socks.","Shoot away... see what a blank does."],["Only paying customers enter. You don't buy.","I'll leave you softer than a tomato.","My shotgun is loaded with explosive salad."],["This is my kitchen. I give the orders.","I'll fry you in your own sauce.","Count the shells. I already did."],["The house always wins, darling.","Bet it all. Lose it all.","Blanks cost dearly here."],["You came far. It's the last thing you'll do.","The King knows you're climbing. He awaits.","Each floor is harder. And I'm the landing."]],
+b:[{p:["2|I'm Don Potato, Godfather of the Alley.","2|Nobody leaves my turf with a sock."],r:["2|Thought I was a plain potato? I'm a fry... and I rise again!","1|Quack! He regenerated!"],d:["2|Fine... I don't have the Sock. Ask at the Market.","0|Thanks for the tip, spud."]},
+{p:["2|Lady Lettuce rules this market. Lead is on sale today.","0|I just want a golden sock."],r:["2|A lettuce always sprouts back!","1|Quack. Weird even for me."],d:["2|I yield... Captain Churro keeps it in the kitchen.","0|Thanks. And give me two tomatoes."]},
+{p:["2|I'm Captain Churro, terror of the pans!","2|Your sock is cooling... like your luck."],r:["2|A churro never dies: it reheats!","1|Quack... delicious and terrifying."],d:["2|Argh... Madame Croquette holds the vault key.","0|How kind. Thanks for the oil."]},
+{p:["2|Welcome to the casino, sweetie. I'm Madame Croquette.","2|I'll bet your soul against a blank."],r:["2|Every croquette has a double coating! Round two, darling.","1|Quack. Double coating, double trouble."],d:["2|Oh... the vault is yours. But the real thief is upstairs.","0|I know. I'm going for him."]},
+{p:["2|I'm King Cucumber, lord of the Tower!","2|I took the Golden Sock because... it looked good on me!","0|Give it back. It's for Ayaze."],r:["2|A king never fully falls! Supreme Cucumber!","1|Quack. That wasn't in the plan."],d:["2|Fine... I'll return it. I just wanted to be fashionable.","0|Mission accomplished."]}],
+end:["1|Quack! We got it! The Golden Sock...","0|For Ayaze, bravest of bananas.","1|THE END. Quack. 🍌"]}};
+const st=()=>ST[S.lang]||ST.es;
+ST.es.b[4].d=["2|Está bien... te doy el calcetín. Pero es una réplica.","0|¿Una réplica?","2|El auténtico se lo vendí al Dr. Tostadora."];
+ST.en.b[4].d=["2|Fine... take the sock. But it's a replica.","0|A replica?","2|I sold the real one to Dr. Toaster."];
+ST.es.bn.push("Dr. Tostadora","Capitana Sardina","Yeti de Helado","Faraón Macarrón","Comandante Queso","Demonio Lavadora","El Calcetín Supremo");
+ST.en.bn.push("Dr. Toaster","Captain Sardine","Ice Cream Yeti","Pharaoh Macaroni","Commander Cheese","Washer Demon","The Supreme Sock");
+ST.es.a.push(["1|Pepino dijo Dr. Tostadora. Su laboratorio está en las afueras.","0|¿Un doctor con tostadora? Esto va a quemar."],["1|Pistas en la Isla Calamar: el calcetín viajó en barco.","0|Odio los barcos. Y las sardinas."],["1|Rastro helado hacia la Montaña Nevera.","0|Me congelo... pero el calcetín manda."],["1|El Desierto de Macarrones. Hay espejismos de salsa.","0|No me distraigas con salsa."],["1|El calcetín sigue subiendo: la Luna de Queso.","0|Nunca dudé de que la luna fuera de queso."],["1|Los calcetines perdidos acaban en el Infierno de la Lavadora.","0|Pues allí vamos. A centrifugar."],["1|El Palacio de Ayaze. El Calcetín Supremo nos espera.","0|Último tramo. Por Ayaze."]);
+ST.en.a.push(["1|Pepino said Dr. Toaster. His lab is out of town.","0|A doctor with a toaster? This will burn."],["1|Clues on Squid Island: the sock went by boat.","0|I hate boats. And sardines."],["1|An icy trail to Fridge Mountain.","0|I'm freezing... but the sock comes first."],["1|The Macaroni Desert. There are sauce mirages.","0|Don't distract me with sauce."],["1|The sock keeps climbing: the Cheese Moon.","0|I never doubted the moon was cheese."],["1|Lost socks end up in Washing Machine Hell.","0|Then we're going. Spin cycle it is."],["1|Ayaze's Palace. The Supreme Sock awaits.","0|Final stretch. For Ayaze."]);
+ST.es.t.push(["Mis tostadas explotan. Las tuyas también.","Experimento número 99: tú.","Te voy a tostar por los dos lados."],["¡Ahoy! Aquí se pesca a los curiosos.","El mar se traga a quien dispara mal.","Mis sardinas cuentan cartuchos mejor que tú."],["Aquí hace tanto frío que el fogueo se congela.","Bienvenido al refrigerador del destino.","Tu suerte está caducada."],["Este desierto está al dente... como tu destino.","Te voy a dejar sin salsa.","Los macarrones nunca olvidan."],["En la Luna nadie oye tus disparos.","Mi queso es más duro que tu puntería.","Gravedad baja, daño alto."],["Aquí todo da vueltas. Incluido tu destino.","Calcetines perdidos, jugadores perdidos.","Voy a centrifugarte."],["Solo queda un paso. Que no darás.","El Calcetín te estaba esperando.","Aquí acaba el viaje, héroe."]);
+ST.en.t.push(["My toasts explode. So do yours.","Experiment number 99: you.","I'll toast you on both sides."],["Ahoy! We fish for the curious here.","The sea swallows bad shots.","My sardines count shells better than you."],["It's so cold here blanks freeze.","Welcome to the fridge of destiny.","Your luck has expired."],["This desert is al dente... like your fate.","I'll leave you without sauce.","Macaroni never forgets."],["On the Moon no one hears your shots.","My cheese is tougher than your aim.","Low gravity, high damage."],["Everything spins here. Even your fate.","Lost socks, lost players.","I'm going to spin-dry you."],["One step left. You won't take it.","The Sock was waiting for you.","Your journey ends here, hero."]);
+ST.es.b.push({p:["2|Soy el Dr. Tostadora. Compré el calcetín auténtico... y lo tostaré.","2|¡Pan caliente para el valiente!"],r:["2|¡Mi regeneración es automática! ¡Pop!","1|Cuac. Salió como una tostada."],d:["2|Argh... Se lo vendí a la Capitana Sardina. Navega al este.","0|Gracias, doctor."]},
+{p:["2|¡Soy la Capitana Sardina, terror de los siete charcos!","2|El calcetín está a salvo... bajo el mar."],r:["2|¡Una sardina siempre vuelve a la lata!","1|Cuac. Huele a pescado."],d:["2|Se lo cambié a un yeti por un helado. Búscalo en la montaña.","0|Qué trueque más absurdo."]},
+{p:["2|Soy el Yeti de Helado. Me comí tu calcetín... casi.","2|¡Frío como el hielo, letal como el cucurucho!"],r:["2|¡Me derrito pero me recongelo!","1|Cuac. Qué frío más persistente."],d:["2|Lo escupí en el desierto. Pregunta al Faraón.","0|Qué asco... pero gracias."]},
+{p:["2|¡Soy el Faraón Macarrón, rey de las pirámides de pasta!","2|Todo calcetín dorado me pertenece."],r:["2|¡Mi momia se reenrosca! ¡Fusilli eterno!","1|Cuac. Espirales por todas partes."],d:["2|Lo mandé a la Luna... en un cohete de lasaña.","0|Claro. A la Luna."]},
+{p:["2|Soy el Comandante Queso, capitán de la Luna.","2|Aquí tu puntería se agujerea como mi queso."],r:["2|¡Un buen queso se cura otra vez! ¡Madurado!","1|Cuac. Huele a gloria... y a peligro."],d:["2|Lo tiré al Infierno de la Lavadora. Mala suerte.","0|Tengo que ir. Ya."]},
+{p:["2|Soy el Demonio Lavadora. Todo calcetín acaba conmigo.","2|¡Centrifugado a máxima potencia!"],r:["2|¡Segundo ciclo: lavado intenso!","1|Cuac. Hay espuma por todas partes."],d:["2|Está bien... está en el Palacio de Ayaze. Lo guarda su sombra.","0|Entonces hablaré con esa sombra."]},
+{p:["2|Soy el Calcetín Supremo. Nací perdido y me hice rey.","2|Solo hay un dueño: Ayaze. Y antes tendrás que vencerme.","0|Vengo a llevarte con él."],r:["2|¡Un calcetín nunca se rompe del todo! ¡Forma final!","1|Cuac. Eso suena a forma final."],d:["2|Me ablando... llévame con Ayaze.","0|Es lo único que quería."]});
+ST.en.b.push({p:["2|I'm Dr. Toaster. I bought the real sock... and I'll toast it.","2|Hot bread for the brave!"],r:["2|My regeneration is automatic! Pop!","1|Quack. It came out like toast."],d:["2|Argh... I sold it to Captain Sardine. Sail east.","0|Thanks, doctor."]},
+{p:["2|I'm Captain Sardine, terror of the seven puddles!","2|The sock is safe... under the sea."],r:["2|A sardine always returns to the can!","1|Quack. Smells fishy."],d:["2|I traded it to a yeti for ice cream. Find him on the mountain.","0|What an absurd trade."]},
+{p:["2|I'm the Ice Cream Yeti. I ate your sock... almost.","2|Cold as ice, deadly as a cone!"],r:["2|I melt but I refreeze!","1|Quack. Such a persistent cold."],d:["2|I spat it out in the desert. Ask the Pharaoh.","0|Gross... but thanks."]},
+{p:["2|I'm Pharaoh Macaroni, king of the pasta pyramids!","2|Every golden sock belongs to me."],r:["2|My mummy rewinds! Eternal fusilli!","1|Quack. Spirals everywhere."],d:["2|I sent it to the Moon... in a lasagna rocket.","0|Of course. To the Moon."]},
+{p:["2|I'm Commander Cheese, captain of the Moon.","2|Here your aim gets holes like my cheese."],r:["2|A good cheese ages again! Matured!","1|Quack. Smells like glory... and danger."],d:["2|I dumped it in Washing Machine Hell. Bad luck.","0|I have to go. Now."]},
+{p:["2|I'm the Washer Demon. Every sock ends with me.","2|Spin cycle at max power!"],r:["2|Second cycle: deep wash!","1|Quack. Foam everywhere."],d:["2|Fine... it's in Ayaze's Palace. His shadow guards it.","0|Then I'll talk to that shadow."]},
+{p:["2|I'm the Supreme Sock. Born lost, made king.","2|Only one owner: Ayaze. First you must beat me.","0|I'm here to bring you to him."],r:["2|A sock never fully tears! Final form!","1|Quack. That sounds like a final form."],d:["2|I soften... take me to Ayaze.","0|It's all I wanted."]});
+
+function dlg(ls,cb){let i=0;const el=document.createElement('div');el.className='dl';document.body.appendChild(el);const end=()=>{el.remove();cb&&cb()};
+const show=()=>{if(i>=ls.length)return end();const[w,tx]=ls[i].split('|'),nm=w==0?t('you'):w==1?'🦆 '+st().duck:esc(g.p[1].n);
+el.innerHTML=`<canvas id=dp width=150 height=230></canvas><div style="flex:1"><b>${nm}</b><p>${esc(tx)}</p><button id=dn>▶</button> <button id=sk>⏭</button></div>`;
+const c=$('#dp');if(w==1){const x=c.getContext('2d');x.font='90px serif';x.fillText('🦆',20,130)}else drawChar(c,w==0?AIM:IDLE,w==0?S.eq:(g.p[1].eq||{}));
+sfx('ui');$('#dn').onclick=()=>{i++;show()};$('#sk').onclick=end};show()}
+function revive(){ach('rev');g.rev=1;g.ph='talk';g.p[1].hp=5;g.p[1].ph2=1;sync();sfx('boom');burst(innerWidth/2,innerHeight/2,100,['#fd3','#f4a','#fff'],12,['💀','✨','⭐']);const p0=Date.now();dlg(st().b[g.bi-1].r,()=>{g.t0+=Date.now()-p0;startVote()})}
+// ===== Modo historia =====
+const BOTS=['Calcetín','Don Patata','Sr. Tostada','La Croqueta','Mr. Pepino','Doña Lechuga','Capitán Churro'];
+const RK=['A','C','D','S','SS'],MULT={A:1,C:1.5,D:2,S:3,SS:4};
+function storyV(){let h=`<h1>${t('story')}</h1><p class=sub>${t('storyd')}</p><div class=grid>`;for(let i=1;i<=60;i++)h+=`<button ${i>S.lv?'disabled':''} onclick="startStory(${i})">${i%5?'':'👑'}${i}${S.best[i]?'<br><small style="color:#fd3">'+S.best[i]+'</small>':''}</button>`;ui(h+`</div><button onclick="playV()">${t('back')}</button>`)}
+function startStory(l){mode='story';const bi=l%5?0:l/5,ac=Math.floor((l-1)/5);
+g=newGame([{n:t('you'),eq:S.eq},{eq:bi?{hat:'hat_crown',gl:'gl_sun',outfit:'o_tux'}:botEq(),n:bi?'👑 '+st().bn[bi-1]:BOTS[(l-1)%BOTS.length]+(l>7?' MK'+(1+(l/7|0)):''),bot:1}]);g.lvl=l;g.bi=bi;snd=m=>act(0,m);me=0;
+let ln=(l-1)%5?[]:st().a[ac];ln=ln.concat(bi?st().b[bi-1].p:['2|'+st().t[ac][l%3]]);dlg(ln,()=>{g.t0=Date.now();if(g.bi)setTrack(g.bi);startVote()})}
+function storyEnd(){setTrack(0);const secs=g.secs??(g.secs=Math.round((Date.now()-g.t0)/1000));
+if(g.w!=0){sfx('lose');return ui(`<div class=big>💀</div><h1>${t('lose')}</h1><button onclick="startStory(${g.lvl})">${t('retry')}</button><button onclick="menu()">${t('back')}</button>`)}
+if(g.bi&&!g.dd){g.dd=1;return dlg(g.lvl==60?st().b[11].d.concat(st().end):st().b[g.bi-1].d,storyEnd)}
+const eff=g.sh?Math.min(1,g.dm/g.sh):0,sc=g.p[0].hp/5*40+Math.max(0,1-secs/90)*30+eff*30,rk=RK[[0,30,45,60,80].filter(v=>sc>=v).length-1],coins=Math.round(g.lvl*10*MULT[rk]);
+sfx('win');burst(innerWidth/2,innerHeight/3,120,['#f4a','#4cf','#fd3'],10,['🧦','🎉','🪙']);const prev=S.best[g.lvl],nb=RK.indexOf(rk)>RK.indexOf(prev);if(nb)S.best[g.lvl]=rk;S.coins+=coins;ach('win1');if(g.lvl>=10)ach('lv10');if(g.lvl>=30)ach('lv30');if(g.lvl==60)ach('lv60');if(g.bi==1)ach('boss1');if(rk=='SS')ach('ss');if(S.coins>=1000)ach('rich');S.lv=Math.max(S.lv,Math.min(60,g.lvl+1));save();
+ui(`<h1>${t('win')}</h1><p>${t('level')} ${g.lvl}</p><div class=big>${rk}</div><p>${t('best')}: ${S.best[g.lvl]}${nb?' 🆕':''}</p><p>⏱ ${t('time')}: ${Math.floor(secs/60)}:${String(secs%60).padStart(2,'0')} · ❤️ ${g.p[0].hp}/5</p><p>🪙 ${t('reward')}: +${coins}</p>${g.lvl==60?'<p>🎉 '+t('finale')+'</p>':`<button onclick="startStory(${g.lvl+1})">${t('next')}</button>`}<button onclick="storyV()">${t('back')}</button>`)}
+// ===== Modo online (PeerJS, host autoritativo, 2-5 jugadores) =====
+const mkCode=()=>Array.from({length:5},()=>pick([...'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'])).join('');
+const nameVal=()=>($('#nm').value.trim()||'Jugador'+R(99)).slice(0,14);
+function createRoom(){if(typeof Peer=='undefined')return alert(t('nopeer'));const nm=$('#nm')?nameVal():names[0];try{peer&&peer.destroy()}catch(e){}
+names=[nm];eqs=[S.eq];conns=[];started=false;host=true;mode='online';code=mkCode();peer=new Peer('bbr-'+code,PEER_OPTS);
+peer.on('open',()=>{snd=m=>act(0,m);me=0;lobby()});
+peer.on('error',e=>{if(e.type=='unavailable-id')createRoom();else{alert(e.type);menu()}});
+peer.on('connection',c=>{c.on('data',m=>{if(m.t=='hi'){if(started||names.length>=5){c.send({t:'full'});setTimeout(()=>c.close(),300);return}names.push(esc(String(m.n).slice(0,14)));eqs.push(cleanEq(m.eq));conns.push(c);c.k=names.length-1;lobby()}else if(c.k)act(c.k,m)});c.on('close',()=>drop(c))})}
+function drop(c){const k=conns.indexOf(c);if(k<0)return;
+if(!started){conns.splice(k,1);names.splice(k+1,1);eqs.splice(k+1,1);conns.forEach((c,j)=>c.k=j+1);return lobby()}
+g.p[k+1].hp=0;if(g.ph=='over')return;
+if(g.p.filter(p=>p.hp>0).length<=1){g.ph='over';g.w=g.p.findIndex(p=>p.hp>0)}else{if(g.ph=='play'&&g.turn==k+1)nextTurn();if(g.ph=='vote')return chkV()}sync()}
+function lobby(){conns.forEach(c=>c.open&&c.send({t:'lob',n:names,code,me:c.k}));lobbyV(names,code,host)}
+function lobbyV(n,c,isH){ui(`<h1>${t('code')}</h1><div class=code>${esc(c)}</div>`+n.map(x=>`<div class=row>👤 ${esc(x)}</div>`).join('')+(isH?`<button ${n.length<2?'disabled':''} onclick="startOnline()">${t('start')}</button><p class=sub>${t('wait')}</p>`:`<p class=sub>${t('wait')}</p>`)+`<button onclick="leave()">${t('back')}</button>`)}
+function startOnline(){started=true;g=newGame(names.map((n,i)=>({n,eq:eqs[i]})));snd=m=>act(0,m);me=0;startVote()}
+function joinRoom(){if(typeof Peer=='undefined')return alert(t('nopeer'));const nm=nameVal(),cd=$('#cd').value.trim().toUpperCase();if(!cd)return;mode='online';host=false;
+peer=new Peer(PEER_OPTS);peer.on('error',()=>{alert(t('nf'));leave()});
+peer.on('open',()=>{conn=peer.connect('bbr-'+cd,{reliable:true});conn.on('open',()=>conn.send({t:'hi',n:nm,eq:S.eq}));
+conn.on('data',m=>{if(m.t=='lob'){me=m.me;lobbyV(m.n,m.code,false)}else if(m.t=='st'){me=m.me;render(m.s,m.me)}else if(m.t=='full'){alert(t('full'));leave()}});
+conn.on('close',()=>{alert(t('hostleft'));leave()});snd=m=>conn.send(m)})}
+// ===== Pantallas =====
+const ui=h=>{$('#ui').className='';$('#ui').innerHTML=h};
+function menu(){mode=null;setTrack(0);document.body.classList.remove('low');curEq=S.eq;$('#main').classList.remove('nochar');
+ui(`<h1>THE GOLDEN SOCK</h1><p class=sub>${t('tag')}</p>`+['play','shop','inv','ach','lang','quit'].map((k,i)=>`<button onmouseenter="pose(${i})" onfocus="pose(${i})" onclick="pose(${i});M.${k}()">${t(k)}</button>`).join('')+`<div class=coins>🪙 ${S.coins}</div>`);pose(cur)}
+function playV(){$('#main').classList.remove('nochar');ui(`<h1>${t('play')}</h1><button onclick="storyV()">📖 ${t('story')}<br><small style="font-family:Arial">${t('storyd')}</small></button><button onclick="onlineV()">🌐 ${t('online')}<br><small style="font-family:Arial">${t('onlined')}</small></button><button onclick="casinoV()">🎰 ${t('casino')}<br><small style="font-family:Arial">${t('casinod')}</small></button><button onclick="menu()">${t('back')}</button>`)}
+function onlineV(){ui(`<h1>${t('online')}</h1><input id=nm maxlength=14 placeholder="${t('name')}"><button onclick="createRoom()">${t('create')}</button><input id=cd maxlength=6 placeholder="${t('code')}"><button onclick="joinRoom()">${t('join')}</button><button onclick="playV()">${t('back')}</button>`)}
+function shopV(){curEq=S.eq;$('#main').classList.remove('nochar');pose(1);const l=CAT.filter(c=>!S.own.includes(c.id)&&c.p>=0);
+ui(`<h1>${t('shop')}</h1><div class=coins>🪙 ${S.coins}</div>`+(l.map(c=>`<div class=row><span>${t('s_'+c.s)} · ${iname(c)}</span><button ${S.coins<c.p?'disabled':''} onclick="buy('${c.id}')">🪙 ${c.p}</button></div>`).join('')||t('empty'))+`<button onclick="menu()">${t('back')}</button>`)}
+function buy(id){const c=cat(id);if(S.coins>=c.p&&!S.own.includes(id)){S.coins-=c.p;S.own.push(id);save();ach('shop')}shopV()}
+function invV(){curEq=S.eq;$('#main').classList.remove('nochar');pose(2);
+ui(`<h1>${t('inv')}</h1>`+S.own.map(cat).map(c=>`<div class=row><span>${c.p<0?'⭐ ':''}${t('s_'+c.s)} · ${iname(c)}</span><button onclick="equip('${c.id}')">${S.eq[c.s]==c.id?t('unequip'):t('equip')}</button></div>`).join('')+`<button onclick="menu()">${t('back')}</button>`)}
+function equip(id){const c=cat(id);S.eq[c.s]==id?delete S.eq[c.s]:S.eq[c.s]=id;save();if(S.eq.body=='bn_ayaze')ach('ayaze');invV()}
+function langV(){ui(`<h1>${t('lang')}</h1>`+Object.keys(LANGS).map(k=>`<button onclick="S.lang='${k}';save();menu()">${LANGS[k]}${S.lang==k?' ✔':''}</button>`).join('')+`<button onclick="menu()">${t('back')}</button>`)}
+const M={play:playV,shop:shopV,inv:invV,ach:achV,lang:langV,quit:askExit};
+// ===== Casino =====
+const CG={coin:{i:'🪙',n:'g_coin',r:1,pool:['🪙','💀'],out:[{p:.45,m:2,s:['🪙']},{p:.55,m:0,s:['💀']}]},
+slots:{i:'🎰',n:'g_slots',r:3,pool:['🍒','🍋','🔔','7️⃣','⭐'],out:[{p:.55,m:0,s:()=>shuffle(['🍒','🍋','🔔','7️⃣','⭐']).slice(0,3)},{p:.3,m:2,s:['🍒','🍒','🍒']},{p:.12,m:5,s:['🔔','🔔','🔔']},{p:.03,m:20,x:1,s:['7️⃣','7️⃣','7️⃣']}]},
+wheel:{i:'🎡',n:'g_wheel',wh:1,cost:25,out:[{p:.4,t:'💀'},{p:.25,t:'10 🪙'},{p:.15,t:'25 🪙'},{p:.1,t:'50 🪙'},{p:.05,t:'250 🪙'},{p:.05,t:'🎁'}]}};
+const D=['⚀','⚁','⚂','⚃','⚄','⚅'],SP=['🍀','💎','🪙','💀'];
+Object.assign(CG,{
+dice:{i:'🎲',n:'g_dice',r:2,pool:D,out:[{p:.68,m:0,l:'✖',s:()=>{let a,b;do{a=R(6);b=R(6)}while(a==b||a+b==5);return[D[a],D[b]]}},{p:.17,m:2,l:'Σ7',s:()=>{const a=R(6);return[D[a],D[5-a]]}},{p:.12,m:3,l:'⚀⚀–⚄⚄',s:()=>{const a=R(5);return[D[a],D[a]]}},{p:.03,m:10,x:1,s:['⚅','⚅']}]},
+scratch:{i:'🎟️',n:'g_scratch',r:3,sc:1,pool:SP,out:[{p:.6,m:0,l:'✖',s:()=>{let a;do{a=[pick(SP),pick(SP),pick(SP)]}while(a[0]==a[1]&&a[1]==a[2]);return a}},{p:.25,m:2,s:['🪙','🪙','🪙']},{p:.1,m:4,s:['🍀','🍀','🍀']},{p:.04,m:12,s:['💎','💎','💎']},{p:.01,m:1,x:1,s:['🎁','🎁','🎁']}]},
+plinko:{i:'🔴',n:'g_plinko',pl:1,out:[{p:.031,m:8,x:1,l:'pk1'},{p:.188,m:2,l:'pk2'},{p:.469,m:.5,l:'pk3'},{p:.312,m:0,l:'pk4'}]}});
+let bet=10,spinning=0;
+function casinoV(){if(sc&&!sc.done){const o=sc.o;sc.done=1;payout(o)}$('#main').classList.add('nochar');ui(`<h1>${t('casino')}</h1><p class=sub>${t('casinod')}</p><div class=coins>🪙 ${S.coins}</div>`+Object.keys(CG).map(k=>`<button onclick="gameV('${k}')">${CG[k].i} ${t(CG[k].n)}</button>`).join('')+`<button onclick="playV()">${t('back')}</button>`)}
+function gameV(k){const G=CG[k];spinning=0;bet=Math.max(10,Math.min(bet,Math.floor(S.coins/10)*10));
+ui(`<div class=odds><b>${t('odds')}</b><br>${G.out.map(o=>`${o.t?o.t+' → '+Math.round(o.p*100)+'%':(o.l?t(o.l):(Array.isArray(o.s)?o.s.join(''):'✖'))+' '+Math.round(o.p*100)+'% → '+(o.m?'x'+o.m:'—')+(o.x?' 🎁':'')}`).join('<br>')}</div><h1>${G.i} ${t(G.n)}</h1><div class=coins>🪙 <span id=cc>${S.coins}</span></div>${G.wh?'<canvas id=wh width=340 height=340 style="width:340px;max-width:96%"></canvas>':G.pl?'<canvas id=pk width=360 height=330 style="width:360px;max-width:96%"></canvas>':G.sc?'<div id=sc style="position:relative;width:360px;max-width:96%;height:100px;margin:12px auto"><div class=reels style="position:absolute;inset:0;margin:0">'+'<div class=reel>❔</div>'.repeat(3)+'</div><canvas id=scv width=360 height=100 style="position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;border-radius:10px"></canvas></div>':'<div class=reels>'+'<div class=reel>❔</div>'.repeat(G.r)+'</div>'}<div id=res class=ev>&nbsp;</div><div class=row ${G.wh?'style="display:none"':''}><button onclick="chBet(-10)">−</button><b style="font-size:30px">${t('bet')}: 🪙 <span id=bt>${bet}</span></b><button onclick="chBet(10)">+</button></div><button id=sp onclick="spin('${k}')">${G.sc?t('ticket'):G.wh?t('spin')+' · 25 🪙':t('spin')}</button><button onclick="casinoV()">${t('back')}</button>`);if(G.pl)pkDraw($('#pk'));if(G.sc)scInit();if(G.wh)whDraw($('#wh'),wrot)}
+// ===== Ruleta de la suerte: 20 casillas iguales, cada giro cuesta 25 monedas =====
+const WS=['0','10','0','25','0','10','50','0','10','0','250','10','0','25','0','10','50','0','25','G'];
+const WC={'0':['#3a2f4a','💀'],'10':['#2a6fd6','10'],'25':['#2aa84a','25'],'50':['#8a3fd0','50'],'250':['#e0a800','250'],'G':['#e0409a','🎁']};
+const WP={'0':{c:0,m:0},'10':{c:10,m:1},'25':{c:25,m:1},'50':{c:50,m:1},'250':{c:250,m:1,big:1},'G':{c:0,m:0,x:1,big:1}};
+let wrot=0;
+function whDraw(c,rot){if(!c)return;const x=c.getContext('2d'),a=Math.PI*2/20;x.clearRect(0,0,340,340);x.save();x.translate(170,175);x.rotate(rot);
+WS.forEach((k,i)=>{const a0=i*a-Math.PI/2;x.fillStyle=WC[k][0];x.beginPath();x.moveTo(0,0);x.arc(0,0,150,a0,a0+a);x.closePath();x.fill();x.strokeStyle='#fff';x.lineWidth=2;x.stroke();
+x.save();x.rotate(a0+a/2);x.fillStyle='#fff';x.font='bold 20px Arial';x.textAlign='right';x.fillText(WC[k][1],138,7);x.restore()});
+x.fillStyle='#14101f';x.beginPath();x.arc(0,0,24,0,7);x.fill();x.strokeStyle='#fd3';x.lineWidth=4;x.stroke();x.restore();
+x.fillStyle='#fd3';x.strokeStyle='#000';x.lineWidth=2;x.beginPath();x.moveTo(155,2);x.lineTo(185,2);x.lineTo(170,34);x.closePath();x.fill();x.stroke()}
+function whSpin(){const c=$('#wh'),T=Math.PI*2,a=T/20,idx=R(20),o=WP[WS[idx]],r0=wrot%T,tgt=(T-(idx+.5+(Math.random()-.5)*.6)*a)%T,delta=((tgt-r0)%T+T)%T+T*5,t0=performance.now();let last=-1;
+(function f(now){if(!c.isConnected){wrot=r0+delta;return payout(o)}const e=Math.min(1,(now-t0)/4500);wrot=r0+delta*(1-Math.pow(1-e,3));
+const ci=Math.floor((((-wrot)%T)+T)%T/a);if(ci!=last){last=ci;sfx('tick')}whDraw(c,wrot);if(e<1)requestAnimationFrame(f);else{sfx('stop');setTimeout(()=>payout(o),300)}})(t0)}
+let sc=null,sdown=false;
+function drawSilver(cv){const c=cv.getContext('2d'),g=c.createLinearGradient(0,0,cv.width,cv.height);g.addColorStop(0,'#bbb');g.addColorStop(.5,'#eee');g.addColorStop(1,'#999');c.globalCompositeOperation='source-over';c.fillStyle=g;c.fillRect(0,0,cv.width,cv.height);for(let i=0;i<500;i++){c.fillStyle=`rgba(${R(2)?255:80},${R(2)?255:80},${R(2)?255:80},.25)`;c.fillRect(R(cv.width),R(cv.height),2,2)}c.fillStyle='#555';c.font='bold 30px Impact,sans-serif';c.textAlign='center';c.fillText('🎟️ ✦ ✦ ✦ 🎟️',cv.width/2,cv.height/2+10)}
+function scInit(){const cv=$('#scv');drawSilver(cv);sc=null;sdown=false;
+const at=e=>{if(!sc||sc.done)return;const b=cv.getBoundingClientRect(),x=(e.clientX-b.left)*cv.width/b.width,y=(e.clientY-b.top)*cv.height/b.height,c=cv.getContext('2d');c.globalCompositeOperation='destination-out';c.lineWidth=40;c.lineCap='round';c.beginPath();c.moveTo(sc.lx??x,sc.ly??y);c.lineTo(x,y);c.stroke();c.globalCompositeOperation='source-over';sc.lx=x;sc.ly=y;if(++sc.n%3==0){sfx('tick');scCheck()}};
+cv.onpointerdown=e=>{sdown=true;if(sc){sc.lx=sc.ly=null}cv.setPointerCapture(e.pointerId);at(e)};cv.onpointermove=e=>{if(sdown)at(e)};cv.onpointerup=()=>{sdown=false;scCheck()}}
+function scCheck(){if(!sc||sc.done)return;const cv=$('#scv');if(!cv)return;const c=cv.getContext('2d'),d=c.getImageData(0,0,cv.width,cv.height).data;let n=0,t=0;for(let i=3;i<d.length;i+=64){t++;if(d[i]<40)n++}
+if(n/t>.55){sc.done=1;c.clearRect(0,0,cv.width,cv.height);sfx('stop');const o=sc.o;setTimeout(()=>payout(o),250)}}
+function scStart(o,fin,rl){rl.forEach((e,i)=>e.textContent=fin[i]);drawSilver($('#scv'));sc={o,done:0,n:0,lx:null,ly:null};$('#res').textContent=t('rasca');$('#res').style.color='#fff'}
+const PM=[8,2,.5,0,.5,2,8],DX=44,DY=40;
+function pkDraw(c,bx,by){if(!c)return;const x=c.getContext('2d');x.clearRect(0,0,360,330);x.fillStyle='#fff';for(let r=0;r<6;r++)for(let k=0;k<=r;k++){x.beginPath();x.arc(180+(2*k-r)*DX/2,40+r*DY,5,0,7);x.fill()}
+x.font='bold 18px Arial';x.textAlign='center';PM.forEach((m,k)=>{const px=180+(2*k-6)*DX/2;x.fillStyle=m>=2?'#fd3':m>0?'#4cf':'#f44';x.fillRect(px-20,292,40,28);x.fillStyle='#000';x.fillText(m?'x'+m:'✖',px,312)});
+if(bx!=null){x.fillStyle='#f4a';x.beginPath();x.arc(bx,by,9,0,7);x.fill()}}
+function pkSpin(){const c=$('#pk');let k=0;const pts=[[180,12]];for(let r=0;r<6;r++){pts.push([180+(2*k-r)*DX/2,40+r*DY-12]);if(Math.random()<.5)k++}pts.push([180+(2*k-6)*DX/2,280]);
+const res={m:PM[k],x:PM[k]==8?1:0};let i=0,t0=performance.now();
+(function f(now){if(!c.isConnected)return payout(res);let e=(now-t0)/260;if(e>=1){i++;sfx('tick');if(i>=pts.length-1){pkDraw(c,pts[i][0],pts[i][1]);sfx('stop');return setTimeout(()=>payout(res),350)}t0=now;e=0}
+const a=pts[i],b=pts[i+1];pkDraw(c,a[0]+(b[0]-a[0])*e,a[1]+(b[1]-a[1])*e*e);requestAnimationFrame(f)})(t0)}
+function chBet(d){if(spinning)return;bet=Math.max(10,Math.min(bet+d,Math.max(10,Math.floor(S.coins/10)*10)));$('#bt').textContent=bet}
+function spin(k){if(spinning)return;const G=CG[k];const cost=G.cost||bet;if(S.coins<cost){$('#res').textContent=t('nocoins');$('#res').style.color='#f44';return}
+spinning=1;S.coins-=cost;save();ach('casino');$('#cc').textContent=S.coins;$('#sp').disabled=true;$('#res').innerHTML='&nbsp;';
+if(G.wh)return whSpin();if(G.pl)return pkSpin();let r=Math.random();const o=G.out.find(o=>(r-=o.p)<0)||G.out[0],fin=typeof o.s=='function'?o.s():o.s,rl=[...document.querySelectorAll('.reel')];
+if(G.sc)return scStart(o,fin,rl);rl.forEach(e=>e.classList.add('spin'));const iv=setInterval(()=>{rl.forEach(e=>{if(e.classList.contains('spin'))e.textContent=pick(G.pool)});sfx('tick')},80);
+rl.forEach((e,i)=>setTimeout(()=>{e.classList.remove('spin');e.textContent=fin[i];sfx('stop');if(i==rl.length-1){clearInterval(iv);setTimeout(()=>payout(o),300)}},1000+i*500))}
+function payout(o){spinning=0;let win=o.c!=null?o.c:Math.round(bet*o.m),ex=null;
+if(o.x){const l=CAT.filter(c=>c.p<0&&!S.own.includes(c.id));if(l.length){ex=pick(l);S.own.push(ex.id);ach('jackpot')}else win+=o.c!=null?150:bet*5}
+S.coins+=win;save();if(S.coins>=1000)ach('rich');const cc=$('#cc');if(!cc)return;cc.textContent=S.coins;$('#sp').disabled=false;const rs=$('#res');
+if(win>0||ex){const big=o.m>=5||o.big||ex;sfx(big?'jackpot':'win');burst(innerWidth/2,innerHeight/3,big?150:60,['#fd3','#f4a','#4cf'],10,['🪙','🎉','⭐']);rs.style.color='#fd3';rs.textContent=`${t('cwin')} ${win>0?'+'+win+' 🪙':''}${ex?' · '+t('excl')+' '+iname(ex):''}`}
+else{sfx('lose');rs.style.color='#f44';rs.textContent=t('close')}}
+// ===== Escenario, efectos y música procedural (sin archivos externos) =====
+let lastN=0;
+const IDLE={al:.3,ar:-.3,ll:.2,lr:-.2,k:0},AIM={al:1.5,ar:1.7,ll:.3,lr:-.3,k:.05,gun:1},HIT={al:2.8,ar:2.6,ll:.6,lr:-.6,k:-.35},DEAD={al:1,ar:-1,ll:.1,lr:-.1,k:1.5};
+function stage(s){s.p.forEach((p,i)=>{const c=$('#pc'+i);if(!c)return;const hit=s.ev&&s.ev.tg==i&&s.ev.live;drawChar(c,p.hp<=0?DEAD:hit?HIT:i==s.turn&&s.ph=='play'?AIM:IDLE,p.eq||{})})}
+const fxc=document.createElement('canvas');fxc.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;max-width:none;pointer-events:none;z-index:9';document.body.appendChild(fxc);const fx=fxc.getContext('2d');let ps=[],run=0;
+function burst(x,y,n,cols,sp,emo){for(let i=0;i<n;i++){const a=Math.random()*6.283,v=1+Math.random()*sp;ps.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-2,l:40+R(30),c:pick(cols),e:emo&&Math.random()<.4?pick(emo):0})}if(!run){run=1;fxc.width=innerWidth;fxc.height=innerHeight;loop()}}
+function loop(){fx.clearRect(0,0,fxc.width,fxc.height);ps=ps.filter(p=>p.l-->0);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.15;fx.globalAlpha=Math.min(1,p.l/20);if(p.e){fx.font='22px serif';fx.fillText(p.e,p.x,p.y)}else{fx.fillStyle=p.c;fx.fillRect(p.x,p.y,6,6)}});fx.globalAlpha=1;ps.length?requestAnimationFrame(loop):(run=0,fx.clearRect(0,0,fxc.width,fxc.height))}
+function pop(x,y,txt,c){const d=document.createElement('div');d.className='pop';d.textContent=txt;d.style.cssText=`left:${x-20}px;top:${y}px;color:${c}`;document.body.appendChild(d);setTimeout(()=>d.remove(),1000)}
+function boom(s){const e=s.ev,r=i=>{const c=$('#pc'+i);if(!c)return[innerWidth/2,innerHeight/2];const b=c.getBoundingClientRect();return[b.x+b.width/2,b.y+b.height/3]},[tx,ty]=r(e.tg),[sx,sy]=r(e.i),m=$('#main');
+if(e.live){sfx('bang');burst(sx,sy,25,['#ff0','#f80','#fff'],7);burst(tx,ty,45,['#f33','#fd3','#4cf','#f4a'],9,['🧦','🎉','💥']);const f=$('#fl');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');m.classList.remove('shake');void m.offsetWidth;m.classList.add('shake');pop(tx,ty,'-'+e.d,'#f44')}
+else{sfx('click');burst(tx,ty,12,['#999','#ccc'],3,['🧦']);pop(tx,ty,'click','#ccc')}
+if(s.p[e.tg].hp<=0){burst(tx,ty,80,['#f33','#fd3','#fff'],12,['💀','🧦','⭐']);sfx('boom')}}
+let AC,mast,mus,bt,trk=0,step=0;
+function audio(){if(AC){AC.state=='suspended'&&AC.resume();return}try{AC=new(window.AudioContext||window.webkitAudioContext)();mast=AC.createGain();mast.connect(AC.destination);applyMute();mus=AC.createGain();mus.connect(mast);bar()}catch(e){AC=null}}
+function applyMute(){if(mast)mast.gain.value=S.mute?0:1;$('#mt').textContent=S.mute?'🔇':'🎵'}
+function muteT(){S.mute=!S.mute;save();audio();applyMute()}
+function tone(f,d,type,v,w,m){const o=AC.createOscillator(),g=AC.createGain(),t0=AC.currentTime+(w||0);o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t0);g.gain.exponentialRampToValueAtTime(.001,t0+d);o.connect(g);g.connect(m||mast);o.start(t0);o.stop(t0+d)}
+function noise(d,v,w,fc,m){const n=AC.sampleRate*d|0,b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const o=AC.createBufferSource(),g=AC.createGain(),f=AC.createBiquadFilter();f.frequency.value=fc;g.gain.value=v;o.buffer=b;o.connect(f);f.connect(g);g.connect(m||mast);o.start(AC.currentTime+(w||0))}
+const BASS=[110,87.3,130.8,98],ARP=[[220,262,330,262],[175,220,262,220],[262,330,392,330],[196,247,294,247]],MEL=[[0,0,659,0,587,0,523,0],[0,0,523,0,440,0,523,0],[0,0,784,0,659,0,523,0],[0,0,587,0,494,0,392,0]];
+function bar(){clearTimeout(bt);const s=SG[trk],sp=s?s.sp:.27;bt=setTimeout(bar,sp*8000);if(!AC||AC.state!='running')return;const b=step++%4,m=mus;
+if(!s){for(let i=0;i<8;i++){tone(i%2?BASS[b]*2:BASS[b],.22,'triangle',.2,i*sp,m);tone(ARP[b][i>>1],.2,'square',.04,i*sp,m);if(MEL[b][i])tone(MEL[b][i],.3,'sawtooth',.05,i*sp,m);if(i%4==0)noise(.12,.25,i*sp,200,m);if(i%2)noise(.04,.08,i*sp,6000,m)}return}
+const q=rng(s.sd*97+b*31+((step>>2)&1)*7),n=s.sc.length,deg=s.pr[b],f=d=>s.r*Math.pow(2,(s.sc[((d%n)+n)%n]+12*Math.floor(d/n))/12),K=[[0,4],[0,2,4,6],[0,3,4,7]][s.pc];
+for(let i=0;i<8;i++){tone(f(deg)*(i%2?2:1),sp*1.1,s.bw,.17,i*sp,m);tone(f(deg+[0,2,4,2][i%4])*4,sp,'square',.03,i*sp,m);if(q()<.72)tone(f(Math.floor(q()*n*1.5))*4,sp*1.5,s.lw,.06,i*sp,m);
+if(K.includes(i)){noise(.14,.3,i*sp,180,m);tone(60,.12,'sine',.25,i*sp,m)}if(i==2||i==6)noise(.1,.18,i*sp,1800,m);if(i%2)noise(.03,.06,i*sp,7000,m)}}
+function sfx(k){if(!AC)return;if(k=='bang'){noise(.5,.9,0,2500);tone(70,.4,'sawtooth',.3)}else if(k=='click'){tone(1200,.04,'square',.1);tone(800,.06,'square',.08,.05)}else if(k=='boom'){noise(1,.9,.1,600);tone(45,.8,'sine',.4,.1)}else if(k=='ui')tone(600,.05,'square',.06);else if(k=='tick')tone(300+R(500),.03,'square',.04);else if(k=='heal')[440,554,659].forEach((f,i)=>tone(f,.2,'triangle',.12,i*.08));else if(k=='ach')[784,988,1175,1568].forEach((f,i)=>tone(f,.25,'triangle',.12,i*.1));else if(k=='stop')tone(150,.12,'triangle',.35);else if(k=='jackpot')[523,659,784,1047,1319,1568,2093].forEach((f,i)=>tone(f,.2,'square',.1,i*.09));else if(k=='win')[523,659,784,1047].forEach((f,i)=>tone(f,.25,'square',.1,i*.12));else if(k=='lose')[300,250,200,150].forEach((f,i)=>tone(f,.3,'sawtooth',.1,i*.18))}
+document.addEventListener('pointerdown',e=>{audio();if(e.target.closest&&e.target.closest('button')&&e.target.id!='mt')sfx('ui')});
+// ===== Logros =====
+const li=()=>Object.keys(LANGS).indexOf(S.lang),an=a=>a.n[li()]||a.n[0],ad=a=>a.d[li()]||a.d[0];
+const ACH=[['blood','🪓',['Primer disparo','First shot'],['Dispara un cartucho real a un rival','Hit a rival with a live shell']],
+['click','🧦',['Era un calcetín','It was a sock'],['Dispárate con un fogueo','Shoot yourself with a blank']],
+['sui','🧯',['Torpe','Clumsy'],['Hiérete con un cartucho real','Hurt yourself with a live shell']],
+['win1','🔑',['Debut','Debut'],['Gana tu primer nivel de la historia','Win your first story level']],
+['boss1','🥔',['Papa frita','Fried potato'],['Derrota a Don Patata','Defeat Don Potato']],
+['rev','🔋',['Pilas nuevas','Fresh batteries'],['Mira a un jefe revivir','Watch a boss revive']],
+['lv10','🧭',['Brújula','Compass'],['Completa el nivel 10','Complete level 10']],
+['lv30','🪜',['Escalera','Ladder'],['Completa el nivel 30','Complete level 30']],
+['lv60','🏆',['El Calcetín Dorado','The Golden Sock'],['Termina la historia','Finish the story']],
+['ss','💎',['Perfección','Perfection'],['Consigue un rango SS','Get an SS rank']],
+['rich','💰',['Hucha llena','Full piggy bank'],['Ten 1000 monedas','Hold 1000 coins']],
+['shop','🎩',['De compras','Shopping spree'],['Compra un cosmético','Buy a cosmetic']],
+['ayaze','🍌',['Para Ayaze','For Ayaze'],['Equipa el disfraz de plátano','Equip the banana costume']],
+['casino','🎰',['Mesa abierta','Table open'],['Juega en el casino','Play at the casino']],
+['jackpot','🎁',['Premio gordo','Jackpot'],['Gana un cosmético exclusivo','Win an exclusive cosmetic']],
+['online','📡',['Conectados','Connected'],['Termina una partida online','Finish an online match']]].map(a=>({id:a[0],ic:a[1],n:a[2],d:a[3]}));
+let tq=[],tb=0;
+function ach(id){if(S.ach[id])return;S.ach[id]=Date.now();save();tq.push(id);if(!tb)nextToast()}
+function nextToast(){const id=tq.shift();if(!id){tb=0;return}tb=1;const a=ACH.find(x=>x.id==id),d=document.createElement('div');d.className='toast';
+d.innerHTML=`<div class=bd>${a.ic}</div><div><small>🏆 ${t('ach_new')}</small><br><b style="font-size:20px">${esc(an(a))}</b><br><small>${esc(ad(a))}</small></div>`;document.body.appendChild(d);sfx('ach');setTimeout(()=>{d.remove();nextToast()},3800)}
+function evAch(s,me){const e=s.ev;if(e.i!=me)return;if(e.live&&e.tg!=me)ach('blood');if(!e.live&&e.tg==me)ach('click');if(e.live&&e.tg==me)ach('sui')}
+function achV(){curEq=S.eq;$('#main').classList.remove('nochar');pose(3);const n=ACH.filter(a=>S.ach[a.id]).length;
+ui(`<h1>${t('ach')}</h1><p class=sub>${n}/${ACH.length}</p>`+ACH.map(a=>{const u=S.ach[a.id];return`<div class=row style="opacity:${u?1:.5}"><span class=bd>${u?a.ic:'❔'}</span><span style="flex:1;text-align:left"><b>${u?esc(an(a)):'???'}</b><br><small style="font-family:Arial">${esc(ad(a))}</small></span>${u?'✔':'🔒'}</div>`}).join('')+`<button onclick="menu()">${t('back')}</button>`)}
+// ===== Fondo animado del menú =====
+const bgc=document.createElement('canvas');bgc.id='bgc';document.body.prepend(bgc);const bx=bgc.getContext('2d');let ft=[],ang=0;
+function bgRes(){bgc.width=innerWidth;bgc.height=innerHeight}bgRes();addEventListener('resize',bgRes);
+for(let i=0;i<26;i++)ft.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,v:.3+Math.random()*.8,r:Math.random()*6,s:18+R(30),e:pick(['🧦','⭐','✨','🪙','🧦'])});
+function bgLoop(){const w=bgc.width,h=bgc.height,cx=w/2,cy=h*.45,g=bx.createRadialGradient(cx,cy,0,cx,cy,Math.max(w,h)*.7);g.addColorStop(0,'#4a2078');g.addColorStop(1,'#120d1c');bx.fillStyle=g;bx.fillRect(0,0,w,h);
+ang+=.002;for(let i=0;i<16;i++){const a=ang+i/16*6.283,b=a+.1;bx.fillStyle=i%2?'rgba(255,79,163,.08)':'rgba(255,215,0,.08)';bx.beginPath();bx.moveTo(cx,cy);bx.lineTo(cx+Math.cos(a)*w,cy+Math.sin(a)*w);bx.lineTo(cx+Math.cos(b)*w,cy+Math.sin(b)*w);bx.fill()}
+ft.forEach(f=>{f.y-=f.v;f.r+=.01;if(f.y<-40){f.y=h+40;f.x=Math.random()*w}bx.save();bx.translate(f.x,f.y);bx.rotate(Math.sin(f.r)*.6);bx.globalAlpha=.35;bx.font=f.s+'px serif';bx.fillText(f.e,0,0);bx.restore()});requestAnimationFrame(bgLoop)}bgLoop();
+// ===== Confirmación al salir (botón Salir, X de la ventana, Alt+F4) =====
+let exiting=0;
+function askExit(){if($('.cf'))return;const d=document.createElement('div');d.className='cf';d.innerHTML=`<div class=bx><h2>${t('exit_q')}</h2><button id=cy>${t('yes')}</button><button id=cn>${t('no')}</button></div>`;document.body.appendChild(d);$('#cn').focus();sfx('ui');
+$('#cn').onclick=()=>d.remove();
+$('#cy').onclick=()=>{exiting=1;if(window.bbSave)bbSave.quit();else{window.close();d.remove();ui(`<h1>THE GOLDEN SOCK</h1><p>${t('bye')}</p><button onclick="exiting=0;menu()">${t('back')}</button>`)}}}
+addEventListener('keydown',e=>{if(e.key=='Escape'&&$('.cf'))$('.cf').remove()});
+if(window.bbSave)bbSave.onExit(askExit);else addEventListener('beforeunload',e=>{if(!exiting){e.preventDefault();e.returnValue=''}});
+// ===== Una canción única por jefe (generativa, solo suena en su pelea) =====
+const SG=[null,
+{r:55,sc:[0,3,5,7,10],pr:[0,3,2,4],sp:.24,lw:'sawtooth',bw:'square',sd:1,pc:0},
+{r:65.4,sc:[0,2,4,5,7,9,11],pr:[0,3,4,3],sp:.2,lw:'square',bw:'triangle',sd:2,pc:2},
+{r:73.4,sc:[0,1,4,5,7,8,10],pr:[0,1,0,4],sp:.19,lw:'sawtooth',bw:'square',sd:3,pc:1},
+{r:58.3,sc:[0,2,3,5,7,9,10],pr:[1,4,0,3],sp:.26,lw:'triangle',bw:'triangle',sd:4,pc:2},
+{r:51.9,sc:[0,2,3,5,7,8,11],pr:[0,5,3,4],sp:.21,lw:'sawtooth',bw:'sawtooth',sd:5,pc:0},
+{r:61.7,sc:[0,2,4,6,8,10],pr:[0,2,4,1],sp:.2,lw:'square',bw:'square',sd:6,pc:1},
+{r:69.3,sc:[0,2,4,5,7,9,10],pr:[0,4,3,4],sp:.23,lw:'triangle',bw:'sawtooth',sd:7,pc:2},
+{r:77.8,sc:[0,2,4,6,7,9,11],pr:[0,2,4,2],sp:.3,lw:'sine',bw:'triangle',sd:8,pc:0},
+{r:65.4,sc:[0,1,4,5,7,8,11],pr:[0,3,0,5],sp:.22,lw:'sawtooth',bw:'triangle',sd:9,pc:2},
+{r:82.4,sc:[0,3,5,6,7,10],pr:[0,2,4,3],sp:.22,lw:'sine',bw:'square',sd:10,pc:0},
+{r:46.2,sc:[0,2,3,5,6,8,9,11],pr:[0,4,2,6],sp:.16,lw:'sawtooth',bw:'sawtooth',sd:11,pc:1},
+{r:55,sc:[0,2,3,5,7,8,11],pr:[0,5,6,4],sp:.17,lw:'sawtooth',bw:'square',sd:12,pc:1}];
+function rng(a){return()=>(a=(a*1664525+1013904223)>>>0)/4294967296}
+function setTrack(n){if(n==trk)return;trk=n;step=0;if(AC&&mast){const o=mus;if(o){o.gain.setTargetAtTime(0,AC.currentTime,.08);setTimeout(()=>o.disconnect(),700)}mus=AC.createGain();mus.connect(mast);bar()}}
+// ===== Alerta de vida baja (rojo) y curación (verde) =====
+let lastHp=0;
+function heal(){const e=$('#lg');e.classList.remove('go');void e.offsetWidth;e.classList.add('go');sfx('heal')}
+applyMute();
+menu();
+</script></body></html>

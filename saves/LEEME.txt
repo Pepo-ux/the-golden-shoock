@@ -1,0 +1,2 @@
+Aqui se guarda save.json (monedas, inventario, niveles y rangos).
+Si lo borras pierdes todo el progreso y el juego crea un guardado nuevo al abrirse.
